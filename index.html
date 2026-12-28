@@ -2878,6 +2878,46 @@ header .action-btn.nav-labeled {
   border-color: rgba(216, 180, 124, 0.5);
   color: #f5efe6;
 }
+
+/* ===== Prevent Mobile Search Auto-Zoom + Search Back Arrow ===== */
+.search-back-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 180, 124, 0.45);
+  background: rgba(25, 21, 18, 0.9);
+  color: #f5efe6;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 4;
+  transition: all 0.2s ease;
+}
+.search-back-btn:hover {
+  background: #d8b47c;
+  color: #151210;
+}
+.search-box.is-searching input {
+  padding-right: 48px !important;
+}
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea,
+  header .search-box input {
+    font-size: 16px !important; /* Prevents phone auto-zoom on focus! */
+  }
+  .search-box.is-searching input {
+    padding-right: 46px !important;
+  }
+}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
@@ -2901,7 +2941,8 @@ header .action-btn.nav-labeled {
       </span>
     </a>
 
-    <div class="search-box">
+    <div class="search-box" id="searchBox">
+      <button type="button" class="search-back-btn" id="searchBackBtn" aria-label="رجوع من البحث" title="رجوع" hidden>←</button>
       <input type="search" id="searchInput" placeholder="ابحث عن ثلاجة، غسالة، تكييف..." autocomplete="off">
       <button type="button" class="search-go-btn" id="searchGoBtn" aria-label="بحث">بحث</button>
     </div>
@@ -4887,6 +4928,41 @@ startCustomerCloudSync();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
+})();
+</script>
+
+
+<script>
+(function initSearchBackAndReset() {
+  const box = document.getElementById("searchBox");
+  const inp = document.getElementById("searchInput");
+  const back = document.getElementById("searchBackBtn");
+  if (!box || !inp || !back) return;
+
+  function syncBackState() {
+    const active = document.activeElement === inp || inp.value.trim().length > 0;
+    back.hidden = !active;
+    box.classList.toggle("is-searching", active);
+  }
+
+  inp.addEventListener("focus", syncBackState);
+  inp.addEventListener("input", syncBackState);
+  inp.addEventListener("blur", function () {
+    setTimeout(syncBackState, 160);
+  });
+
+  back.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  back.addEventListener("click", function () {
+    inp.value = "";
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.blur();
+    if (typeof state !== "undefined") {
+      state.q = "";
+      if (typeof renderProducts === "function") renderProducts();
+    }
+    back.hidden = true;
+    box.classList.remove("is-searching");
+  });
 })();
 </script>
 
