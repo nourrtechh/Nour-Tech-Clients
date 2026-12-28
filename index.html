@@ -2822,6 +2822,62 @@ header .action-btn.nav-labeled {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ===== Back Pills & Checkout Cancel Button ===== */
+.back-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 180, 124, 0.45);
+  background: rgba(25, 21, 18, 0.9);
+  color: #f5efe6;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: all 0.2s ease;
+}
+.back-pill-btn:hover {
+  background: #d8b47c;
+  color: #151210;
+}
+.ck-submit-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+  width: 100%;
+}
+.btn-cancel-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid #4b4038;
+  background: rgba(40, 34, 30, 0.85);
+  color: #e2d9cd;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-cancel-soft:hover {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+#cartHomeBtn:hover {
+  background: rgba(216, 180, 124, 0.14);
+  border-color: rgba(216, 180, 124, 0.5);
+  color: #f5efe6;
+}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
@@ -3012,12 +3068,13 @@ header .action-btn.nav-labeled {
   <aside class="cart-drawer" aria-label="سلة المشتريات">
     <div class="cart-header">
       <h3><span data-icon="cart"></span> سلة المشتريات</h3>
-      <button class="icon-btn" id="closeCartBtn" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+      <button class="back-pill-btn" id="closeCartBtn" type="button" aria-label="رجوع">رجوع ←</button>
     </div>
     <div class="cart-items" id="cartItems"></div>
     <div class="cart-footer">
       <div class="cart-total-row"><span>المجموع:</span><span id="cartTotal">0 ج.م</span></div>
-      <button class="btn-checkout" id="checkoutBtn" type="button" disabled>إتمام الطلب <span data-icon="arrow"></span></button>
+      <button class="btn-checkout" id="checkoutBtn" type="button" disabled>إتمام الطلب</button>
+      <button class="btn-cancel-soft" id="cartHomeBtn" type="button" style="margin-top:8px;width:100%">رجوع للصفحة الرئيسية ←</button>
     </div>
   </aside>
 </div>
@@ -3027,7 +3084,7 @@ header .action-btn.nav-labeled {
   <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="ckTitle">
     <div class="modal-header">
       <h3 id="ckTitle"><span data-icon="box"></span> تأكيد الطلب والتوصيل</h3>
-      <button class="icon-btn" id="closeCheckout" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+      <button class="back-pill-btn" id="closeCheckout" type="button" aria-label="رجوع">رجوع ←</button>
     </div>
     <form id="orderForm" class="form" novalidate>
       <div class="ck-login-tip" id="ckLoginTip" hidden>
@@ -3060,7 +3117,10 @@ header .action-btn.nav-labeled {
         <span class="hint" id="ckProofHint">ارفع صورة واضحة لرسالة أو سكرين شوت التحويل.</span>
       </div>
       <p class="err" id="ckErr" hidden></p>
-      <button type="submit" class="btn-checkout">تأكيد وإرسال الطلب</button>
+      <div class="ck-submit-row">
+        <button type="submit" class="btn-checkout">تأكيد وإرسال الطلب</button>
+        <button type="button" class="btn-cancel-soft" id="cancelCheckoutBtn">إلغاء</button>
+      </div>
     </form>
   </div>
 </div>
@@ -3070,7 +3130,7 @@ header .action-btn.nav-labeled {
   <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
     <div class="modal-header">
       <h3 id="lgTitle"><span data-icon="user"></span> حساب العميل</h3>
-      <button class="icon-btn" id="closeLogin" type="button" aria-label="إغلاق"><span data-icon="x"></span></button>
+      <button class="back-pill-btn" id="closeLogin" type="button" aria-label="رجوع">رجوع ←</button>
     </div>
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="tabLogin">تسجيل الدخول</button>
@@ -4802,6 +4862,31 @@ startCustomerCloudSync();
   decorateZoomButtons();
   const obs = new MutationObserver(decorateZoomButtons);
   obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<script>
+(function () {
+  const cancelCk = document.getElementById("cancelCheckoutBtn");
+  if (cancelCk) {
+    cancelCk.addEventListener("click", function () {
+      if (typeof closeModal === "function") closeModal("checkoutModal");
+      else {
+        const m = document.getElementById("checkoutModal");
+        if (m) m.classList.remove("active");
+      }
+    });
+  }
+  const cartHome = document.getElementById("cartHomeBtn");
+  if (cartHome) {
+    cartHome.addEventListener("click", function () {
+      const ov = document.getElementById("cartOverlay");
+      if (ov) ov.classList.remove("active");
+      if (typeof showView === "function") showView("shop");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
 })();
 </script>
 
